@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Posición Completa</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+body {
+    background-color: #f4f4f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    transition: background-color 0.3s;
+}
+
+/* Contenedor principal tipo tarjeta */
+.calc-card {
+    width: 340px; /* Ancho fijo tipo widget/tarjeta */
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border: 1px solid #e0e0e0;
+    gap: 20px;
+}
+
+/* Cabecera */
+.header {
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+    margin-bottom: 5px;
+}
+.header h2 { font-size: 0.7rem; font-weight: 400; color: #999; text-transform: uppercase; letter-spacing: 2px; }
+.header strong { display: block; font-weight: 700; color: #111; font-size: 1.1rem; margin-top: 4px; }
+
+/* Inputs apilados */
+.inputs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #aaa;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+select, input {
+    padding: 12px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    outline: none;
+    background-color: #fafafa;
+    color: #333;
+    width: 100%; /* Ocupan todo el ancho */
+    transition: all 0.2s;
+}
+
+select:focus, input:focus {
+    border-color: #111;
+    background-color: #fff;
+}
+
+/* Botones */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.btn-calc {
+    flex: 1;
+    background-color: #111;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: opacity 0.2s;
+}
+.btn-calc:hover { opacity: 0.9; }
+
+.btn-mode {
+    background: transparent;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+    color: #999;
+    cursor: pointer;
+}
+.btn-mode:hover { border-color: #ccc; color: #666; }
+
+/* Resultados */
+.results-box {
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    border: 1px solid #eee;
+}
+
+.res-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.res-item:first-child {
+    border-right: 1px solid #e0e0e0;
+}
+
+.res-label {
+    font-size: 0.65rem;
+    color: #bbb;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.res-val {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #111;
+}
+
+/* DARK MODE */
+body.dark-mode { background-color: #111; }
+
+.dark-mode .calc-card {
+    background-color: #1c1c1c;
+    border-color: #333;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.dark-mode .header { border-bottom-color: #333; }
+.dark-mode .header strong { color: #fff; }
+
+.dark-mode select, .dark-mode input {
+    background-color: #2a2a2a;
+    border-color: #333;
+    color: #eee;
+}
+.dark-mode select:focus, .dark-mode input:focus {
+    border-color: #666;
+}
+
+.dark-mode .results-box {
+    background-color: #252525;
+    border-color: #333;
+}
+.dark-mode .res-val { color: #fff; }
+.dark-mode .res-item:first-child { border-right-color: #333; }
+
+.dark-mode .btn-calc {
+    background-color: #eee;
+    color: #111;
+}
+.dark-mode .btn-mode {
+    border-color: #444;
+    color: #666;
+}
+.dark-mode .btn-mode:hover { color: #aaa; border-color: #666; }
+</style>
+</head>
+<body>
+
+<div class="calc-card">
+    <div class="header">
+        <h2>Gestión de</h2>
+        <strong>RIESGO</strong>
+    </div>
+
+    <div class="inputs-container">
+        <div class="input-group">
+            <label>Activo</label>
+            <select id="asset">
+                <optgroup label="Forex - Majors">
+                    <option value="fx">EURUSD</option>
+                    <option value="fx">GBPUSD</option>
+                    <option value="fx">AUDUSD</option>
+                    <option value="fx">NZDUSD</option>
+                    <option value="fx">USDCAD</option>
+                    <option value="fx">USDCHF</option>
+                </optgroup>
+                <optgroup label="Forex - JPY Pairs">
+                    <option value="jpy">USDJPY</option>
+                    <option value="jpy">EURJPY</option>
+                    <option value="jpy">GBPJPY</option>
+                    <option value="jpy">AUDJPY</option>
+                </optgroup>
+                <optgroup label="Forex - Crosses">
+                    <option value="fx">EURGBP</option>
+                    <option value="fx">EURAUD</option>
+                    <option value="fx">GBPAUD</option>
+                    <option value="fx">AUDCAD</option>
+                </optgroup>
+                <optgroup label="Metales">
+                    <option value="gold">XAUUSD (Oro)</option>
+                    <option value="silver">XAGUSD (Plata)</option>
+                    <option value="plat">XPTUSD (Platino)</option>
+                    <option value="plat">XPDUSD (Paladio)</option>
+                </optgroup>
+                <optgroup label="Índices">
+                    <option value="idx">US30 (Dow Jones)</option>
+                    <option value="idx">NAS100 (Nasdaq)</option>
+                    <option value="idx">US500 (S&P500)</option>
+                    <option value="idx_e">GER40 (DAX)</option>
+                    <option value="idx_e">UK100 (FTSE)</option>
+                    <option value="idx_e">JP225 (Nikkei)</option>
+                </optgroup>
+                <optgroup label="Criptomonedas">
+                    <option value="crypto">BTCUSD (Bitcoin)</option>
+                    <option value="crypto">ETHUSD (Ethereum)</option>
+                    <option value="crypto">SOLUSD (Solana)</option>
+                    <option value="crypto">BNBUSD (Binance)</option>
+                    <option value="crypto">XRPUSD (Ripple)</option>
+                </optgroup>
+            </select>
+        </div>
+        
+        <div class="input-group">
+            <label>Balance de Cuenta</label>
+            <input type="number" id="balance" placeholder="Ej: 10000">
+        </div>
+
+        <div class="input-group">
+            <label>Riesgo (%)</label>
+            <input type="number" id="risk" placeholder="Ej: 1">
+        </div>
+
+        <div class="input-group">
+            <label>Stop Loss (Pips)</label>
+            <input type="number" id="stoploss" placeholder="Ej: 10">
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-calc" onclick="calculate()">CALCULAR</button>
+        <button class="btn-mode" onclick="toggleTheme()">🌗</button>
+    </div>
+
+    <div class="results-box">
+        <div class="res-item">
+            <span class="res-label">Riesgo Total</span>
+            <span class="res-val" id="resRisk">$0</span>
+        </div>
+        <div class="res-item">
+            <span class="res-label">Lotaje Sugerido</span>
+            <span class="res-val" id="resLots">0.00</span>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculate() {
+    const balance = parseFloat(document.getElementById('balance').value);
+    const riskPct = parseFloat(document.getElementById('risk').value);
+    const sl = parseFloat(document.getElementById('stoploss').value);
+    const type = document.getElementById('asset').value;
+
+    if (!balance || !riskPct || !sl) return;
+
+    const riskAmount = balance * (riskPct / 100);
+    let pipValueMultiplier = 10; // Forex estándar
+
+    if (type === 'idx' || type === 'crypto') pipValueMultiplier = 1;
+    if (type === 'idx_e') pipValueMultiplier = 1.08; // Ajuste para índices en EUR
+    if (type === 'jpy') pipValueMultiplier = 6.8;
+    if (type === 'gold') pipValueMultiplier = 10;
+    if (type === 'silver') pipValueMultiplier = 50;
+
+    let lots = riskAmount / (sl * pipValueMultiplier);
+
+    document.getElementById('resRisk').innerText = "$" + riskAmount.toFixed(0);
+    document.getElementById('resLots').innerText = lots.toFixed(2);
+}
+
+function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+}
+</script>
+</body>
+</html>
